@@ -133,18 +133,32 @@ if "model_metrics" in st.session_state:
 
 st.divider()
 st.markdown("### Retention insights")
-segment = (data.groupby("contract_type", as_index=False)
-           .agg(customers=("churn","size"), churn_rate=("churn","mean"),
-                average_monthly_charge=("monthly_charges","mean"))
-           .sort_values("churn_rate", ascending=False))
-highest = segment.iloc[0]
-st.info(
-    f"**Highest-churn contract segment:** {highest['contract_type']} "
-    f"({highest['churn_rate']:.1%} churn across {int(highest['customers']):,} simulated customers). "
-    "A practical next step would be to investigate contract flexibility, service experience, and customer tenure before designing retention offers."
-)
-st.dataframe(segment.style.format({"churn_rate":"{:.1%}", "average_monthly_charge":"₹{:,.2f}"}),
-             use_container_width=True, hide_index=True)
+st.caption("Insights below reflect the customer segment selected in the filters above.")
+
+if filtered.empty:
+    st.info("No retention insights are available because no customers match the selected filters.")
+else:
+    segment = (filtered.groupby("contract_type", as_index=False)
+               .agg(customers=("churn", "size"),
+                    churn_rate=("churn", "mean"),
+                    average_monthly_charge=("monthly_charges", "mean"))
+               .sort_values("churn_rate", ascending=False))
+
+    highest = segment.iloc[0]
+    st.info(
+        f"**Highest-churn contract segment in the selected data:** {highest['contract_type']} "
+        f"({highest['churn_rate']:.1%} churn across {int(highest['customers']):,} simulated customers). "
+        "A practical next step would be to investigate contract flexibility, service experience, "
+        "and customer tenure before designing retention offers."
+    )
+    st.dataframe(
+        segment.style.format({
+            "churn_rate": "{:.1%}",
+            "average_monthly_charge": "₹{:,.2f}"
+        }),
+        use_container_width=True,
+        hide_index=True
+    )
 
 csv = filtered.to_csv(index=False).encode("utf-8")
 st.download_button("Download filtered synthetic data (CSV)", data=csv,
