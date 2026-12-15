@@ -5,6 +5,7 @@ import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
 from sklearn.impute import SimpleImputer
+from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score, precision_score, recall_score, f1_score, roc_auc_score,
@@ -20,7 +21,7 @@ CATEGORICAL = ["contract_type", "payment_method", "tech_support", "online_securi
 
 
 def evaluate_models(data: pd.DataFrame):
-    """Return metrics, ROC curve coordinates, and confusion matrices."""
+    """Return metrics, ROC coordinates, confusion matrices, and permutation importance."""
     X = data[NUMERIC + CATEGORICAL]
     y = data["churn"]
     X_train, X_test, y_train, y_test = train_test_split(
@@ -39,7 +40,7 @@ def evaluate_models(data: pd.DataFrame):
         "Gradient Boosting": GradientBoostingClassifier(n_estimators=130, learning_rate=.08,
                                                         max_depth=3, random_state=42),
     }
-    rows, curves, matrices = [], [], {}
+    rows, curves, matrices, importances = [], [], {}, {}
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     for name, estimator in estimators.items():
         pipeline = Pipeline([("preprocess", preprocess), ("model", estimator)])
@@ -61,4 +62,23 @@ def evaluate_models(data: pd.DataFrame):
         curves.append(pd.DataFrame({"model": name, "false_positive_rate": fpr,
                                     "true_positive_rate": tpr}))
         matrices[name] = confusion_matrix(y_test, predicted, labels=[0, 1]).tolist()
-    return pd.DataFrame(rows).sort_values("Test ROC-AUC", ascending=False), curves, matrices
+
+        # Permutation importance measures the drop in holdout ROC-AUC when
+        # one original input feature is shuffled. It works consistently
+        # across all three pipeline/model types.
+        permutation = permutation_importance(
+            pipeline, X_test, y_test, scoring="roc_auc",
+            n_repeats=5, random_state=42, n_jobs=-1
+        )
+        importances[name] = (
+            pd.DataFrame({
+                "Feature": X_test.columns,
+                "Importance": permutation.importances_mean,
+                "Importance std": permutation.importances_std,
+            })
+            .sort_values("Importance", ascending=False)
+            .reset_index(drop=True)
+        )
+
+    return (pd.DataFrame(rows).sort_values("Test ROC-AUC", ascending=False),
+            curves, matrices, importances)
