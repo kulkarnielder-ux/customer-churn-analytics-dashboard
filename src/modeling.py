@@ -36,7 +36,7 @@ def evaluate_models(data: pd.DataFrame):
     estimators = {
         "Logistic Regression": LogisticRegression(max_iter=1000, class_weight="balanced", random_state=42),
         "Random Forest": RandomForestClassifier(n_estimators=180, max_depth=8, min_samples_leaf=6,
-                                                class_weight="balanced", random_state=42, n_jobs=-1),
+                                                class_weight="balanced", random_state=42, n_jobs=1),
         "Gradient Boosting": GradientBoostingClassifier(n_estimators=130, learning_rate=.08,
                                                         max_depth=3, random_state=42),
     }
@@ -47,7 +47,7 @@ def evaluate_models(data: pd.DataFrame):
         pipeline.fit(X_train, y_train)
         predicted = pipeline.predict(X_test)
         probability = pipeline.predict_proba(X_test)[:, 1]
-        cv_scores = cross_val_score(pipeline, X_train, y_train, cv=cv, scoring="roc_auc", n_jobs=-1)
+        cv_scores = cross_val_score(pipeline, X_train, y_train, cv=cv, scoring="roc_auc", n_jobs=1)
         rows.append({
             "Model": name,
             "Accuracy": accuracy_score(y_test, predicted),
@@ -68,7 +68,7 @@ def evaluate_models(data: pd.DataFrame):
         # across all three pipeline/model types.
         permutation = permutation_importance(
             pipeline, X_test, y_test, scoring="roc_auc",
-            n_repeats=5, random_state=42, n_jobs=-1
+            n_repeats=5, random_state=42, n_jobs=1
         )
         importances[name] = (
             pd.DataFrame({
