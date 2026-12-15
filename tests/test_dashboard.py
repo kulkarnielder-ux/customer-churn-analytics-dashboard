@@ -17,8 +17,12 @@ def test_generator_is_reproducible():
 
 def test_model_evaluation_returns_expected_models():
     data = generate_customers(500, random_state=12)
-    metrics, curves, matrices = evaluate_models(data)
+    metrics, curves, matrices, importances = evaluate_models(data)
     assert set(metrics["Model"]) == {"Logistic Regression", "Random Forest", "Gradient Boosting"}
     assert len(curves) == 3
     assert len(matrices) == 3
+    assert len(importances) == 3
+    for importance in importances.values():
+        assert {"Feature", "Importance", "Importance std"}.issubset(importance.columns)
+        assert set(importance["Feature"]).issubset(set(data.columns))
     assert metrics["Test ROC-AUC"].between(0, 1).all()
