@@ -1,23 +1,54 @@
 # Churn Intelligence — Customer Analytics Dashboard
 
-An interactive Streamlit portfolio project for exploring customer churn patterns, comparing classification models, and translating simulated patterns into cautious retention questions.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20Dashboard-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://kulkarnielder-ux-customer-churn-analytics-dashboard-app-b2i4oh.streamlit.app/)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/Built%20with-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+
+An interactive customer analytics application that turns a telecom-style churn dataset into an explorable business dashboard. It combines customer segmentation, visual analysis, and machine-learning model comparison in one Streamlit app.
+
+**[Launch the live dashboard](https://kulkarnielder-ux-customer-churn-analytics-dashboard-app-b2i4oh.streamlit.app/)**
 
 **Built with:** Python · Streamlit · Pandas · Plotly · scikit-learn
 
-> **Data transparency:** This dashboard generates synthetic telecom-style customer records in code. It does not use real customer data. Charts, model scores, and revenue-at-risk estimates are demonstrations only and should not be represented as measured business outcomes.
+> **Data transparency:** The app generates synthetic telecom-style customer records in code. It does not use real customer data. All visual patterns, model scores, and revenue-at-risk estimates are illustrative demonstrations—not measured business outcomes.
 
-## Dashboard features
+## Business problem
 
-- Business overview: customer count, simulated churn rate, churned customers, and illustrative monthly charges associated with churned records.
-- Interactive segment filters for contract type, payment method, and internet service.
-- Churn analysis by contract and tenure, payment-method mix, and monthly-charge distribution.
-- Logistic Regression, Random Forest, and Gradient Boosting comparison.
-- Holdout metrics, five-fold cross-validation ROC-AUC, ROC curves, and confusion matrices.
-- CSV export of the currently filtered synthetic records.
+Customer churn can affect recurring revenue and customer lifetime value. This project demonstrates how an analyst can explore churn patterns, compare customer segments, and evaluate baseline classification models before deciding where deeper investigation may be useful.
 
-## Preview
+## What the dashboard includes
 
-Run the app locally to explore the dashboard. Add genuine screenshots from your own run to this section once captured.
+- **Executive overview:** customer count, simulated churn rate, churned customers, and illustrative monthly charges associated with churned records.
+- **Customer segmentation:** interactive filters for contract type, payment method, and internet service.
+- **Exploratory analysis:** churn patterns by contract and tenure, payment-method mix, and monthly-charge distribution.
+- **Model comparison:** Logistic Regression, Random Forest, and Gradient Boosting.
+- **Evaluation:** holdout accuracy, precision, recall, F1, ROC-AUC, five-fold cross-validation ROC-AUC, ROC curves, and confusion matrices.
+- **Data export:** download the currently filtered synthetic records as CSV.
+
+## Analytical workflow
+
+1. Generate a reproducible synthetic telecom-style dataset.
+2. Inspect customer segments and churn patterns using interactive visualizations.
+3. Split the records into stratified training and holdout partitions.
+4. Fit preprocessing and classification models in scikit-learn pipelines to reduce data leakage.
+5. Compare model performance using multiple classification metrics and cross-validation.
+6. Present the results in a dashboard designed around business questions.
+
+## Key analytical questions explored
+
+- How does simulated churn vary across contract types and customer tenure?
+- How do payment method and internet-service segments compare?
+- Which customer attributes are associated with higher simulated churn in this generated dataset?
+- How do different baseline classifiers compare across recall, precision, F1, and ROC-AUC?
+- What follow-up retention questions could an analyst investigate with real, validated customer data?
+
+The dashboard is intended to help explore these questions—not to claim causal drivers or prescribe retention actions. Since the dataset is synthetic, there are no defensible real-world business findings to report.
+
+## Dashboard preview
+
+Open the [live dashboard](https://kulkarnielder-ux-customer-churn-analytics-dashboard-app-b2i4oh.streamlit.app/) to interact with the application.
+
+Screenshots will be added here from the deployed app so the repository preview reflects the actual user interface.
 
 ## Run locally
 
@@ -64,15 +95,7 @@ Open the local URL printed by Streamlit (normally http://localhost:8501).
 └── README.md
 ```
 
-## Methodology
-
-1. Generate a deterministic synthetic dataset using a configurable random seed.
-2. Explore customer segments with interactive Plotly charts.
-3. Split data into stratified training and holdout partitions.
-4. Fit preprocessing and models within scikit-learn pipelines to avoid preprocessing leakage.
-5. Compare precision, recall, F1, accuracy, test ROC-AUC, and training-partition cross-validation ROC-AUC.
-
-## Tests
+## Tests and quality checks
 
 ```bash
 pytest -q
@@ -82,14 +105,11 @@ GitHub Actions runs the test suite on pushes and pull requests to `main`.
 
 ## Deployment
 
-For Streamlit Community Cloud:
-1. Push this repository to GitHub.
-2. Sign in at https://share.streamlit.io/.
-3. Create an app from this repository.
-4. Select branch `main` and entry point `app.py`.
-5. Deploy and add the public app URL here.
+The application is deployed on Streamlit Community Cloud:
 
-## Interpretation and limitations
+**Live app:** https://kulkarnielder-ux-customer-churn-analytics-dashboard-app-b2i4oh.streamlit.app/
+
+## Limitations and responsible interpretation
 
 - The dataset is generated from deliberately simulated relationships; it is not a representative telecom sample.
 - A high metric on synthetic data does not establish performance on real customers.
