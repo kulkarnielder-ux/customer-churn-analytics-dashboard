@@ -2,53 +2,106 @@
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20Dashboard-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://kulkarnielder-ux-customer-churn-analytics-dashboard-app-b2i4oh.streamlit.app/)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Streamlit](https://img.shields.io/badge/Built%20with-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Built with Streamlit](https://img.shields.io/badge/Built%20with-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![scikit-learn](https://img.shields.io/badge/ML-scikit--learn-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 
-An interactive customer analytics application that turns a telecom-style churn dataset into an explorable business dashboard. It combines customer segmentation, visual analysis, and machine-learning model comparison in one Streamlit app.
+An interactive customer-retention analytics dashboard built with **Python, Streamlit, Plotly, Pandas, and scikit-learn**. The application explores customer churn patterns, compares customer segments, and evaluates classification models through an interactive interface.
 
-**[Launch the live dashboard](https://kulkarnielder-ux-customer-churn-analytics-dashboard-app-b2i4oh.streamlit.app/)**
+**Live application:**  
+https://kulkarnielder-ux-customer-churn-analytics-dashboard-app-b2i4oh.streamlit.app/
 
-**Built with:** Python · Streamlit · Pandas · Plotly · scikit-learn
+**Source code:**  
+https://github.com/kulkarnielder-ux/customer-churn-analytics-dashboard
 
-> **Data transparency:** The app generates synthetic telecom-style customer records in code. It does not use real customer data. All visual patterns, model scores, and revenue-at-risk estimates are illustrative demonstrations—not measured business outcomes.
+---
 
-## Business problem
+## Project objective
 
-Customer churn can affect recurring revenue and customer lifetime value. This project demonstrates how an analyst can explore churn patterns, compare customer segments, and evaluate baseline classification models before deciding where deeper investigation may be useful.
+Customer churn is an important business problem because losing customers can affect recurring revenue and customer lifetime value. This project demonstrates an analytical workflow for exploring churn patterns, identifying segments for further investigation, and comparing baseline machine-learning classifiers.
 
-## What the dashboard includes
+The dashboard is designed as a portfolio demonstration of data analysis, visualization, and model evaluation skills.
 
-- **Executive overview:** customer count, simulated churn rate, churned customers, and illustrative monthly charges associated with churned records.
-- **Customer segmentation:** interactive filters for contract type, payment method, and internet service.
-- **Exploratory analysis:** churn patterns by contract and tenure, payment-method mix, and monthly-charge distribution.
-- **Model comparison:** Logistic Regression, Random Forest, and Gradient Boosting.
-- **Evaluation:** holdout accuracy, precision, recall, F1, ROC-AUC, five-fold cross-validation ROC-AUC, ROC curves, and confusion matrices.
-- **Data export:** download the currently filtered synthetic records as CSV.
+## Dashboard features
 
-## Analytical workflow
+- **Business overview:** total customers, churn rate, churned customer count, and an illustrative monthly revenue-at-risk metric.
+- **Interactive customer segmentation:** filter records by contract type, payment method, and internet service.
+- **Exploratory data analysis:** visualize churn by contract type and tenure, payment-method mix, and monthly charges by churn label.
+- **Retention summary:** compare simulated churn rates across contract types.
+- **Machine-learning comparison:** evaluate Logistic Regression, Random Forest, and Gradient Boosting.
+- **Model evaluation:** accuracy, precision, recall, F1-score, test ROC-AUC, five-fold cross-validation ROC-AUC, ROC curves, and confusion matrices.
+- **CSV export:** download the currently filtered synthetic customer records.
 
-1. Generate a reproducible synthetic telecom-style dataset.
-2. Inspect customer segments and churn patterns using interactive visualizations.
-3. Split the records into stratified training and holdout partitions.
-4. Fit preprocessing and classification models in scikit-learn pipelines to reduce data leakage.
-5. Compare model performance using multiple classification metrics and cross-validation.
-6. Present the results in a dashboard designed around business questions.
+## Sample analysis: reproducible synthetic dataset
 
-## Key analytical questions explored
+The figures below are reproduced from the repository's data-generation logic using **3,500 records and random seed 47**, matching the settings visible in the shared dashboard screenshot.
 
-- How does simulated churn vary across contract types and customer tenure?
-- How do payment method and internet-service segments compare?
-- Which customer attributes are associated with higher simulated churn in this generated dataset?
-- How do different baseline classifiers compare across recall, precision, F1, and ROC-AUC?
-- What follow-up retention questions could an analyst investigate with real, validated customer data?
+| Metric | Value |
+|---|---:|
+| Customers | 3,500 |
+| Churned customers | 1,389 |
+| Churn rate | 39.7% |
+| Total simulated monthly charges | ₹247,787.00 |
+| Illustrative monthly charges associated with churn-labelled records | ₹101,951.60 |
 
-The dashboard is intended to help explore these questions—not to claim causal drivers or prescribe retention actions. Since the dataset is synthetic, there are no defensible real-world business findings to report.
+### Churn by contract type
 
-## Dashboard preview
+| Contract type | Customers | Simulated churn rate |
+|---|---:|---:|
+| Month-to-month | 1,921 | 54.3% |
+| One year | 908 | 28.2% |
+| Two year | 671 | 13.3% |
 
-Open the [live dashboard](https://kulkarnielder-ux-customer-churn-analytics-dashboard-app-b2i4oh.streamlit.app/) to interact with the application.
+**Interpretation:** In this generated sample, month-to-month customers have a higher churn rate than customers on one-year and two-year contracts. This makes contract type a useful segment to investigate in a real-world retention analysis.
 
-Screenshots will be added here from the deployed app so the repository preview reflects the actual user interface.
+### Churn by customer tenure
+
+| Tenure band | Simulated churn rate |
+|---|---:|
+| 0–12 months | 45.6% |
+| 13–24 months | 42.4% |
+| 25–36 months | 43.1% |
+| 37–48 months | 36.1% |
+| 49–60 months | 36.3% |
+| 61–72 months | 34.9% |
+
+**Interpretation:** The generated sample generally shows lower churn among longer-tenure customers, although the relationship is not perfectly linear across every tenure band.
+
+### Business questions explored
+
+- Which contract segment has the highest simulated churn rate?
+- How does churn vary across customer-tenure bands?
+- How do payment-method mix and monthly charges differ across churn groups?
+- How do baseline classification models compare across multiple evaluation metrics?
+- Which customer segments would merit further investigation if validated real-world data were available?
+
+## Machine-learning workflow
+
+1. Generate a reproducible synthetic telecom-style customer dataset.
+2. Separate input features from the churn target.
+3. Create a stratified training and holdout split.
+4. Apply numerical imputation and scaling, alongside categorical imputation and one-hot encoding, within a scikit-learn preprocessing pipeline.
+5. Train three classification models:
+   - Logistic Regression
+   - Random Forest
+   - Gradient Boosting
+6. Evaluate holdout predictions using accuracy, precision, recall, F1-score, and ROC-AUC.
+7. Use five-fold stratified cross-validation on the training partition to estimate ROC-AUC stability.
+8. Display ROC curves and confusion matrices in the dashboard.
+
+Preprocessing is kept inside the model pipeline so that transformations are fitted on training data rather than on the full dataset before splitting.
+
+## Technology stack
+
+| Category | Tools |
+|---|---|
+| Programming | Python |
+| Data manipulation | Pandas, NumPy |
+| Visualization | Plotly |
+| Dashboard | Streamlit |
+| Machine learning | scikit-learn |
+| Testing | pytest |
+| CI | GitHub Actions |
+| Deployment | Streamlit Community Cloud |
 
 ## Run locally
 
@@ -61,15 +114,17 @@ python -m venv .venv
 
 Activate the environment:
 
-```bash
+```powershell
 # Windows PowerShell
 .venv\Scripts\Activate.ps1
+```
 
+```bash
 # macOS / Linux
 source .venv/bin/activate
 ```
 
-Install dependencies and launch:
+Install dependencies and launch the dashboard:
 
 ```bash
 python -m pip install --upgrade pip
@@ -77,12 +132,18 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit (normally http://localhost:8501).
+The local dashboard will normally be available at `http://localhost:8501`.
 
-## Project structure
+Run tests:
+
+```bash
+pytest -q
+```
+
+## Repository structure
 
 ```text
-.
+customer-churn-analytics-dashboard/
 ├── app.py
 ├── src/
 │   ├── __init__.py
@@ -90,33 +151,35 @@ Open the local URL printed by Streamlit (normally http://localhost:8501).
 │   └── modeling.py
 ├── tests/
 │   └── test_dashboard.py
-├── .github/workflows/python-checks.yml
+├── .github/
+│   └── workflows/
+│       └── python-checks.yml
 ├── requirements.txt
 └── README.md
 ```
 
-## Tests and quality checks
-
-```bash
-pytest -q
-```
-
-GitHub Actions runs the test suite on pushes and pull requests to `main`.
-
-## Deployment
-
-The application is deployed on Streamlit Community Cloud:
-
-**Live app:** https://kulkarnielder-ux-customer-churn-analytics-dashboard-app-b2i4oh.streamlit.app/
-
 ## Limitations and responsible interpretation
 
-- The dataset is generated from deliberately simulated relationships; it is not a representative telecom sample.
-- A high metric on synthetic data does not establish performance on real customers.
-- Revenue at risk is an illustrative sum of monthly charges for synthetic records labelled as churned, not a forecast of realized revenue loss.
-- Retention recommendations are hypotheses for investigation, not causal conclusions.
-- Do not use the generated model for real customer decisions without suitable real data, validation, fairness review, monitoring, and business approval.
+- **All customer records are synthetic.** The project does not use real telecom customer records or personal information.
+- The churn labels are generated using predefined relationships in code. The observed patterns are therefore expected properties of the simulation, not independent discoveries about a real customer population.
+- The reported model metrics describe performance on generated data only. They do not establish how the models would perform on real customer data.
+- The monthly revenue-at-risk figure is the sum of monthly charges for records labelled as churned. It is an illustrative proxy, not realized revenue loss, a forecast, or a causal estimate.
+- Segment-level patterns should be treated as demonstration insights, not evidence that contract type or tenure causes churn.
+- Real deployment would require representative data, validation, privacy and fairness review, monitoring, and business approval.
+
+## Future improvements
+
+- Add a filter-aware executive insight panel.
+- Add feature-importance or explainability views for model interpretation.
+- Add threshold tuning and precision-recall analysis.
+- Add model comparison visualizations that make trade-offs between recall and precision easier to interpret.
+- Validate the workflow on a suitable, properly licensed real-world dataset before making business claims.
 
 ## Author
 
-**Omkar Kulkarni** · [GitHub profile](https://github.com/kulkarnielder-ux)
+**Omkar Kulkarni**  
+GitHub: https://github.com/kulkarnielder-ux
+
+---
+
+*Built as a data analytics and machine-learning portfolio project.*
