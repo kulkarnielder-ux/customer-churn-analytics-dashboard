@@ -71,6 +71,48 @@ if payment != "All":
 if internet != "All":
     filtered = filtered[filtered["internet_service"] == internet]
 
+st.divider()
+st.markdown("### Executive insights")
+st.caption("A decision-focused summary of the currently selected synthetic customer segment.")
+
+if filtered.empty:
+    st.info("Executive insights will appear when at least one customer matches the selected filters.")
+else:
+    selected_customers = len(filtered)
+    selected_churned = int(filtered["churn"].sum())
+    selected_churn_rate = float(filtered["churn"].mean())
+    selected_revenue_at_risk = float(
+        filtered.loc[filtered["churn"] == 1, "monthly_charges"].sum()
+    )
+
+    e1, e2, e3, e4 = st.columns(4)
+    e1.metric("Selected customers", f"{selected_customers:,}")
+    e2.metric("Segment churn rate", f"{selected_churn_rate:.1%}")
+    e3.metric("Churned in segment", f"{selected_churned:,}")
+    e4.metric("Monthly charges at risk", f"₹{selected_revenue_at_risk:,.0f}",
+              help="Sum of monthly charges for churn-labelled customers in this filtered synthetic segment.")
+
+    risk_segments = (filtered.groupby("contract_type", as_index=False)
+                     .agg(customers=("churn", "size"), churn_rate=("churn", "mean"))
+                     .sort_values(["churn_rate", "customers"], ascending=[False, False]))
+    highest_risk = risk_segments.iloc[0]
+    st.markdown(
+        f"**Highest-risk contract group:** {highest_risk['contract_type']} — "
+        f"{highest_risk['churn_rate']:.1%} churn "
+        f"({int(highest_risk['customers']):,} customers in this group)."
+    )
+    if highest_risk["churn_rate"] >= selected_churn_rate:
+        st.write(
+            "**Suggested focus:** Review the experience of this contract group first. "
+            "Compare onboarding, service issues, and tenure patterns before testing retention actions."
+        )
+    else:
+        st.write(
+            "**Suggested focus:** Review the filtered segment as a whole; no contract group "
+            "stands out above its overall churn rate in this sample."
+        )
+    st.caption("These are descriptive summaries of generated data, not forecasts or evidence of real customer behaviour.")
+
 if filtered.empty:
     st.warning("No customers match these filters. Select a broader segment.")
 else:
