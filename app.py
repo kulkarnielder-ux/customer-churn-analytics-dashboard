@@ -149,10 +149,11 @@ st.markdown("### Machine-learning model comparison")
 st.caption("Models are evaluated on a stratified holdout split. Cross-validation is performed on the training partition. All results describe generated data only.")
 if st.button("Run model evaluation", type="primary"):
     with st.spinner("Fitting models…"):
-        metrics, curves, matrices = get_model_results(data)
+        metrics, curves, matrices, importances = get_model_results(data)
     st.session_state["model_metrics"] = metrics
     st.session_state["model_curves"] = curves
     st.session_state["model_matrices"] = matrices
+    st.session_state["model_importances"] = importances
 
 if "model_metrics" in st.session_state:
     metrics = st.session_state["model_metrics"]
@@ -172,6 +173,30 @@ if "model_metrics" in st.session_state:
     matrix_frame = pd.DataFrame(matrix, index=["Actual retained", "Actual churned"],
                                 columns=["Predicted retained", "Predicted churned"])
     st.dataframe(matrix_frame, use_container_width=True)
+
+    st.markdown("#### Feature importance")
+    st.caption(
+        "Permutation importance measures how much holdout ROC-AUC falls when an input feature is shuffled. "
+        "Larger positive values indicate greater model reliance; values near zero indicate little measured impact."
+    )
+    importance_model = st.selectbox(
+        "Feature importance model",
+        list(st.session_state["model_importances"].keys())
+    )
+    importance_frame = st.session_state["model_importances"][importance_model].head(10).sort_values(
+        "Importance", ascending=True
+    )
+    importance_fig = px.bar(
+        importance_frame, x="Importance", y="Feature", orientation="h",
+        error_x="Importance std", title=f"Top feature importance — {importance_model}",
+        labels={"Importance": "Mean decrease in holdout ROC-AUC", "Feature": "Input feature"}
+    )
+    importance_fig.update_layout(showlegend=False)
+    st.plotly_chart(importance_fig, use_container_width=True)
+    st.caption(
+        "Importance is model-specific and describes this synthetic dataset and holdout sample. "
+        "It does not establish causation or prove that changing a feature will reduce churn."
+    )
 
 st.divider()
 st.markdown("### Retention insights")
